@@ -1,0 +1,48 @@
+name: Windows CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  test-and-render:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: python -m pip install --upgrade pip && pip install -r requirements.txt
+
+      - name: Run unit tests
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: python -m unittest discover -s tests -v
+
+      - name: Generate Windows icon
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: python scripts/generate_icon.py
+
+      - name: Render demo screenshots
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: python main.py --demo --screenshot-dir screenshots
+
+      - name: Upload rendered previews and icon
+        uses: actions/upload-artifact@v4
+        with:
+          name: moyu-salary-card-previews
+          path: |
+            screenshots/*.png
+            assets/app.ico
