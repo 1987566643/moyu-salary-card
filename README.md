@@ -1,2 +1,136 @@
-# moyu-salary-card
-摸鱼薪资卡 — 轻量化 Windows 桌面悬浮实时进账工资卡，支持 5 套动效主题、可调跳钱频率、全局老板键与开机自启
+<div align="center">
+  <img src="assets/icon.svg" alt="摸鱼薪资卡 Logo" width="88" height="88" />
+  <h1>摸鱼薪资卡 (Moyu Salary Card)</h1>
+  <p>轻量化 Windows 桌面悬浮实时进账工资卡 —— 让每一秒摸鱼都看得见进账</p>
+
+  <p>
+    <a href="https://github.com/1987566643/moyu-salary-card/actions/workflows/ci.yml">
+      <img src="https://github.com/1987566643/moyu-salary-card/actions/workflows/ci.yml/badge.svg" alt="Windows CI" />
+    </a>
+    <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11-0078D6?logo=windows" alt="Windows 10/11" />
+    <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white" alt="Python 3.10+" />
+    <img src="https://img.shields.io/badge/UI-PySide6-41CD52?logo=qt&logoColor=white" alt="PySide6" />
+    <a href="LICENSE">
+      <img src="https://img.shields.io/badge/License-MIT-E8C067" alt="MIT License" />
+    </a>
+  </p>
+</div>
+
+---
+
+## 核心亮点
+
+- **实时秒薪计算**：支持月薪 + 固定上下班时间，可选扣除午休时间，支持 `21.75` 固定计薪天数或**当月实际工作日**计算，支持双休 / 单休 / 每天模式，并具备亚秒级精度。
+- **5 套风格主题一键切换**：涵盖趣味落币、招财桌宠、红盘股市伪装、电子木鱼与极简隐身，满足不同办公场景。
+- **可调跳钱频率（0.1 秒 – 1.0 秒）**：支持高速高频跳钱（电子木鱼固定每秒敲击一次），搭配机械里程表式**数字滚动**与默认静音的**耳机轻音效**。
+- **全局老板键（默认 `Alt+Q`）**：通过 Win32 `RegisterHotKey` 实现跨软件瞬间隐藏/恢复，隐藏时**绝不弹系统通知**。
+- **桌面应用级体验**：无边框圆角悬浮窗、自由拖拽与屏幕边缘吸附、多屏位置记忆、`Ctrl + 滚轮` 调透明度、始终置顶、**开机自动运行**、单实例防重开以及「关于」面板。
+- **本地隐私零联网**：所有薪资与偏好仅保存在本机 `%APPDATA%\MoyuSalaryCard\config.json`，不上传任何数据。
+
+---
+
+## 5 套内置主题
+
+| 主题 | 风格定位 | 特色动效 / 交互 |
+| :--- | :--- | :--- |
+| **轻松趣味** | 暖奶油质感卡片 | 60fps 旋转金币落入红绳钱袋，果冻弹跳 + 轻点钱袋额外撒币 |
+| **招财萌宠** | 办公陪伴桌宠 | 矢量招财猫随工作/午休/下班/休假切换表情，轻点撸猫送爱心撒币 |
+| **红盘行情** | A 股行情伪装终端 | 深红终端 + 实时上升红线 K 线图 + 金库粒子流（`MKT · LIVE`） |
+| **电子木鱼** | 赛博修仙解压 | 朱红描金独奏木鱼，每秒自动敲击一次；点击敲出「功德 +1」「老板不来 +1」等祝福 |
+| **低调隐身** | 极简系统状态条 | 超窄低对比度等宽数字，无动画，适合高危办公环境常驻 |
+
+---
+
+## 常用交互与快捷键
+
+| 操作 | 效果 |
+| :--- | :--- |
+| **左键拖拽卡片** | 自由移动，靠近屏幕边缘 12px 自动吸附并记忆位置 |
+| **轻点右侧动效区** | 触发撒币 / 撸猫爱心 / 敲木鱼随机功德文案 |
+| **`Ctrl + 鼠标滚轮`** | 快捷调节卡片透明度（`25% – 100%`） |
+| **悬停右上角工具栏** | 切换主题 / 置顶开关 / 设置 / 隐藏 / 关闭退出 |
+| **右键卡片 / 系统托盘** | 切换主题、跳钱频率、演示预览模式、开机自启、设置与关于 |
+| **`Alt + Q`（可自定义）** | 全局老板键，一键隐身与唤醒 |
+
+> **提示**：如果你在下班后或周末打开软件，可在右键或托盘菜单勾选「**演示预览模式**」（或启动时加 `--demo`）体验实时进账与动效。
+
+---
+
+## 安装与运行
+
+### 方式一：直接下载绿色版（无需 Python）
+前往 GitHub [Releases](https://github.com/1987566643/moyu-salary-card/releases) 下载：
+- `MoyuSalaryCard-Portable.exe`：单文件便携版，双击即用。
+- `MoyuSalaryCard-Windows-x64.zip`：绿色解压版，启动速度更快。
+
+### 方式二：从源码运行
+```powershell
+git clone https://github.com/1987566643/moyu-salary-card.git
+cd moyu-salary-card
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+之后直接双击 `run.bat`（无黑框后台启动），或在终端运行：
+```powershell
+.\.venv\Scripts\python.exe main.py
+```
+
+---
+
+## 自行打包与制作安装包
+
+项目内置多分辨率 `.ico` 矢量生成器、裁剪优化的 PyInstaller spec 与 Inno Setup 安装脚本：
+
+```powershell
+# 1. 打单文件便携 EXE -> dist\MoyuSalaryCard.exe
+.\build_exe.ps1 -Mode onefile
+
+# 2. 打绿色免解压目录 -> dist\MoyuSalaryCard\
+.\build_exe.ps1 -Mode onedir
+
+# 3. 编译 Windows 安装向导（需本机已安装 Inno Setup 6） -> release\MoyuSalaryCard-Setup-1.0.0.exe
+.\build_exe.ps1 -Mode installer
+```
+
+---
+
+## 项目结构
+
+```text
+moyu-salary-card/
+├── main.py                    # 应用入口、Windows AUMID、单实例守卫与崩溃日志
+├── run.bat                    # Windows 无控制台启动脚本
+├── build_exe.ps1              # 一键测试、生成图标与打包脚本
+├── pyproject.toml             # PEP 621 项目元数据
+├── requirements.txt           # 运行依赖 (PySide6-Essentials)
+├── assets/
+│   └── icon.svg               # 开源仓库矢量 Logo
+├── core/
+│   ├── meta.py                # 应用名称、版本号与仓库元数据
+│   ├── config.py              # JSON 配置持久化与参数校验
+│   ├── calculator.py          # 薪资计算引擎（含亚秒级进度与演示模式）
+│   ├── hotkey.py              # Win32 全局老板键注册与原生事件过滤
+│   ├── sound.py               # 纯内存合成清脆落币 / 木鱼轻音效
+│   └── autostart.py           # HKCU 注册表开机自动运行管理
+├── ui/
+│   ├── themes.py              # 5 套主题配色与 QSS 样式
+│   ├── icons.py               # 纯 QPainter 矢量徽章与工具栏图标
+│   ├── coin_bag.py            # 钱袋物理组件
+│   ├── rolling_amount.py      # 机械里程表式数字滚动组件
+│   ├── stages.py              # 4 套动态舞台（钱袋/招财猫/红盘K线/独奏木鱼）
+│   ├── salary_card.py         # 无边框悬浮主卡
+│   ├── settings_dialog.py     # 薪资、工时、频率与快捷键设置弹窗
+│   ├── about_dialog.py        # 关于弹窗与配置目录快捷入口
+│   └── tray.py                # 系统托盘图标与菜单控制器
+├── packaging/
+│   ├── MoyuSalaryCard.spec    # PyInstaller 裁剪打包配置
+│   ├── MoyuSalaryCard.iss     # Inno Setup 6 Windows 安装包脚本
+│   └── version_info.txt       # Windows EXE 版本属性信息
+├── scripts/
+│   └── generate_icon.py       # 多分辨率 Windows .ico 生成器
+└── tests/                     # 单元测试套件
+```
+
+## 开源协议
+
+本项目基于 [MIT License](LICENSE) 开源。

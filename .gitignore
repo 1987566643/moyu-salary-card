@@ -1,0 +1,30 @@
+# Python virtual environments & bytecode
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+
+# Build & packaging outputs
+build/
+dist/
+release/
+assets/app.ico
+*.spec.bak
+
+# Runtime / test / screenshot artifacts
+screenshots/
+*.log
+.pytest_cache/
+.coverage
+htmlcov/
+config.json
+
+# IDE & OS files
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini
+.DS_Store
