@@ -60,8 +60,22 @@
 
 ### 方式一：直接下载绿色版（无需 Python）
 前往 GitHub [Releases](https://github.com/1987566643/moyu-salary-card/releases) 下载：
+- `MoyuSalaryCard-Windows-x64.zip`（**推荐，绿色解压版**）：解压后直接运行 `MoyuSalaryCard.exe`，启动更快，且比单文件自解压版更不易触发杀毒软件误报。
 - `MoyuSalaryCard-Portable.exe`：单文件便携版，双击即用。
-- `MoyuSalaryCard-Windows-x64.zip`：绿色解压版，启动速度更快。
+- `SHA256SUMS.txt`：发布包哈希校验文件，可用于核对文件完整性。
+
+### 首次运行提示、完整性校验与代码签名
+由于开源个人软件在完成可信代码签名之前缺少商业发布者证书，从互联网下载的 `.exe` 首次运行时可能会触发 Windows Defender SmartScreen 提示（「Windows 已保护你的电脑 / 未知发布者」）。你可以通过以下任一方式确认放行或核验构建来源：
+1. **放行首次运行**：在 SmartScreen 弹窗中点击「**更多信息**」→「**仍要运行**」；或在运行前右键文件 → **属性** → 勾选底部的「**解除锁定**」后点击确定。
+2. **校验文件哈希与构建溯源**：所有正式发布均在 GitHub 官方托管 Runner 上由公开源码自动构建，并附带 `SHA256SUMS.txt` 与 GitHub Build Provenance 构建溯源证明：
+   ```powershell
+   # 核对本地文件 SHA256（与 Release 附件 SHA256SUMS.txt 比对）
+   Get-FileHash MoyuSalaryCard-Windows-x64.zip -Algorithm SHA256
+
+   # 使用 GitHub CLI 校验构件确由本仓库官方 Release 工作流产出
+   gh attestation verify MoyuSalaryCard-Windows-x64.zip -R 1987566643/moyu-salary-card
+   ```
+3. **代码签名与隐私策略**：本项目已配置 [SignPath Foundation](https://signpath.org/) 免费开源代码签名集成流程（审批通过并配置密钥后将自动签名发布），详见 [SECURITY.md（安全、隐私与代码签名策略）](SECURITY.md)（包含 [Code Signing Policy](SECURITY.md#code-signing-policy) 与 [Privacy Policy](SECURITY.md#privacy-policy)）。
 
 ### 方式二：从源码运行
 ```powershell
@@ -101,6 +115,8 @@ moyu-salary-card/
 ├── main.py                    # 应用入口、Windows AUMID、单实例守卫与崩溃日志
 ├── run.bat                    # Windows 无控制台启动脚本
 ├── build_exe.ps1              # 一键测试、生成图标与打包脚本
+├── README.md                  # 项目说明与使用文档
+├── SECURITY.md                # 安全策略、隐私声明与 SignPath 代码签名策略
 ├── pyproject.toml             # PEP 621 项目元数据
 ├── requirements.txt           # 运行依赖 (PySide6-Essentials)
 ├── assets/

@@ -49,6 +49,7 @@ class PackagingAndDesktopAppTests(unittest.TestCase):
             ".gitignore",
             "CHANGELOG.md",
             "README.md",
+            "SECURITY.md",
             "pyproject.toml",
             "requirements.txt",
             "build_exe.ps1",
@@ -62,6 +63,32 @@ class PackagingAndDesktopAppTests(unittest.TestCase):
         for rel in required:
             with self.subTest(file=rel):
                 self.assertTrue((_ROOT / rel).is_file(), f"Missing {rel}")
+
+    def test_packaging_hardening_and_release_security_controls(self) -> None:
+        spec_text = (_ROOT / "packaging" / "MoyuSalaryCard.spec").read_text(encoding="utf-8")
+        self.assertIn("upx=False", spec_text)
+        self.assertNotIn("upx=True", spec_text)
+
+        release_text = (_ROOT / ".github" / "workflows" / "release.yml").read_text(
+            encoding="utf-8"
+        )
+        for token in (
+            "id-token: write",
+            "attestations: write",
+            "actions/attest-build-provenance@v2",
+            "signpath/github-action-submit-signing-request@v3",
+        ):
+            with self.subTest(release_token=token):
+                self.assertIn(token, release_text)
+
+        security_text = (_ROOT / "SECURITY.md").read_text(encoding="utf-8")
+        for token in (
+            "## Privacy Policy",
+            "## Code Signing Policy",
+            "SignPath Foundation",
+        ):
+            with self.subTest(security_token=token):
+                self.assertIn(token, security_text)
 
 
 if __name__ == "__main__":

@@ -8,6 +8,8 @@ on:
 
 permissions:
   contents: write
+  id-token: write
+  attestations: write
 
 jobs:
   build-windows:
@@ -44,15 +46,81 @@ jobs:
         run: |
           $env:BUILD_MODE = "onefile"
           pyinstaller --noconfirm --clean packaging/MoyuSalaryCard.spec
-          New-Item -ItemType Directory -Force -Path release | Out-Null
-          Copy-Item dist/MoyuSalaryCard.exe release/MoyuSalaryCard-Portable.exe
+          New-Item -ItemType Directory -Force -Path unsigned | Out-Null
+          Copy-Item dist/MoyuSalaryCard.exe unsigned/MoyuSalaryCard-Portable.exe -Force
 
       - name: Build green folder ZIP package
         shell: pwsh
         run: |
           $env:BUILD_MODE = "onedir"
           pyinstaller --noconfirm --clean packaging/MoyuSalaryCard.spec
-          Compress-Archive -Path dist/MoyuSalaryCard/* -DestinationPath release/MoyuSalaryCard-Windows-x64.zip -Force
+          Compress-Archive -Path dist/MoyuSalaryCard/* -DestinationPath unsigned/MoyuSalaryCard-Windows-x64.zip -Force
+
+      - name: Upload unsigned build artifacts
+        id: upload-unsigned
+        uses: actions/upload-artifact@v4
+        with:
+          name: MoyuSalaryCard-Windows-Unsigned
+          path: unsigned/*
+
+      - name: Sign release artifacts with SignPath
+        id: signpath
+        if: ${{ secrets.SIGNPATH_API_TOKEN != '' && vars.SIGNPATH_ORGANIZATION_ID != '' }}
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'moyu-salary-card' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG || 'release-signing' }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_ARTIFACT_CONFIGURATION_SLUG }}
+          github-artifact-id: ${{ steps.upload-unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: signed
+
+      - name: Assemble final release files
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          New-Item -ItemType Directory -Force -Path release | Out-Null
+          $expected = @("MoyuSalaryCard-Portable.exe", "MoyuSalaryCard-Windows-x64.zip")
+
+          if ("${{ steps.signpath.outcome }}" -eq "success") {
+            if (-not (Test-Path signed)) {
+              throw "SignPath step succeeded but 'signed' directory does not exist."
+            }
+
+            $found = @{}
+            foreach ($name in $expected) {
+              $hit = Get-ChildItem -Path signed -Recurse -File -Filter $name | Select-Object -First 1
+              if ($hit) { $found[$name] = $hit.FullName }
+            }
+
+            if ($found.Count -lt $expected.Count) {
+              New-Item -ItemType Directory -Force -Path signed-unpacked | Out-Null
+              Get-ChildItem -Path signed -Recurse -File -Filter *.zip |
+                Where-Object { $_.Name -ne "MoyuSalaryCard-Windows-x64.zip" } |
+                ForEach-Object {
+                  Expand-Archive -Path $_.FullName -DestinationPath signed-unpacked -Force
+                }
+              foreach ($name in $expected) {
+                if (-not $found.ContainsKey($name)) {
+                  $hit = Get-ChildItem -Path signed-unpacked -Recurse -File -Filter $name | Select-Object -First 1
+                  if ($hit) { $found[$name] = $hit.FullName }
+                }
+              }
+            }
+
+            foreach ($name in $expected) {
+              if (-not $found.ContainsKey($name)) {
+                throw "Signed output missing expected artifact: $name"
+              }
+              Copy-Item $found[$name] "release/$name" -Force
+            }
+          } else {
+            foreach ($name in $expected) {
+              Copy-Item "unsigned/$name" "release/$name" -Force
+            }
+          }
 
       - name: Generate SHA256 checksums
         shell: pwsh
@@ -60,6 +128,13 @@ jobs:
           Get-FileHash release/MoyuSalaryCard-Portable.exe, release/MoyuSalaryCard-Windows-x64.zip -Algorithm SHA256 |
             ForEach-Object { "$($_.Hash.ToLower())  $([System.IO.Path]::GetFileName($_.Path))" } |
             Set-Content -Path release/SHA256SUMS.txt -Encoding UTF8
+
+      - name: Generate build provenance attestation
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            release/MoyuSalaryCard-Portable.exe
+            release/MoyuSalaryCard-Windows-x64.zip
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
