@@ -1,6 +1,10 @@
 """Tests for SalaryStageWidget, RollingAmountWidget, SoundPlayer, and card interval."""
 
+from pathlib import Path
+import sys
+import tempfile
 import unittest
+from unittest.mock import patch
 
 from PySide6.QtWidgets import QApplication
 
@@ -116,6 +120,27 @@ class SoundPlayerTests(unittest.TestCase):
             self.assertGreater(len(data), 100)
             self.assertEqual(data[:4], b"RIFF")
             self.assertEqual(data[8:12], b"WAVE")
+
+    def test_play_uses_filename_async_never_memory_async(self) -> None:
+        if sys.platform != "win32":
+            self.skipTest("winsound is Windows-only")
+        import winsound
+
+        with tempfile.TemporaryDirectory() as tmp:
+            player = SoundPlayer(cache_dir=Path(tmp))
+            with patch("core.sound.winsound.PlaySound") as mock_play:
+                player.play_coin()
+                player.play_muyu()
+
+            self.assertEqual(mock_play.call_count, 2)
+            for call in mock_play.call_args_list:
+                wav_arg, flags = call.args
+                self.assertTrue(Path(wav_arg).is_file())
+                self.assertTrue(wav_arg.endswith(".wav"))
+                self.assertTrue(flags & winsound.SND_FILENAME)
+                self.assertTrue(flags & winsound.SND_ASYNC)
+                self.assertTrue(flags & winsound.SND_NODEFAULT)
+                self.assertFalse(flags & winsound.SND_MEMORY)
 
 
 if __name__ == "__main__":
