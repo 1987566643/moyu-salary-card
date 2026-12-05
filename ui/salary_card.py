@@ -213,31 +213,21 @@ class SalaryCard(QWidget):
         body_row.setSpacing(8)
 
         left_col = QVBoxLayout()
-        left_col.setContentsMargins(0, 0, 0, 0)
-        left_col.setSpacing(2)
+        left_col.setContentsMargins(0, 0, 0, 4)
+        left_col.setSpacing(0)
 
         # Hero amount row
         hero_row = QHBoxLayout()
-        hero_row.setContentsMargins(0, 2, 0, 2)
-        hero_row.setSpacing(4)
+        hero_row.setContentsMargins(0, 0, 0, 0)
+        hero_row.setSpacing(5)
         self._currency_label = QLabel("¥", self._standard_container)
         self._currency_label.setAlignment(Qt.AlignBottom | Qt.AlignLeft)
         self._amount_widget = RollingAmountWidget(self._standard_container)
         hero_row.addWidget(self._currency_label)
         hero_row.addWidget(self._amount_widget, 1)
+        left_col.addStretch(2)
         left_col.addLayout(hero_row)
-
-        # Bottom metadata row
-        meta_row = QHBoxLayout()
-        meta_row.setContentsMargins(0, 0, 0, 0)
-        meta_row.setSpacing(6)
-        self._rate_label = QLabel("+¥0.000/秒", self._standard_container)
-        self._target_label = QLabel("日薪 ¥0.00", self._standard_container)
-        self._target_label.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
-        meta_row.addWidget(self._rate_label)
-        meta_row.addStretch(1)
-        meta_row.addWidget(self._target_label)
-        left_col.addLayout(meta_row)
+        left_col.addStretch(1)
 
         self._stage = SalaryStageWidget(self._standard_container)
         body_row.addLayout(left_col, 1)
@@ -379,13 +369,7 @@ class SalaryCard(QWidget):
             )
 
         self._currency_label.setStyleSheet(
-            f"color: {t.currency_text}; font-family: {mono_font}; font-size: 18px; font-weight: 700; padding-bottom: 3px;"
-        )
-        self._rate_label.setStyleSheet(
-            f"color: {t.secondary_text}; font-family: {mono_font}; font-size: 11px;"
-        )
-        self._target_label.setStyleSheet(
-            f"color: {t.secondary_text}; font-family: {ui_font}; font-size: 11px;"
+            f"color: {t.currency_text}; font-family: {mono_font}; font-size: 22px; font-weight: 700; padding-bottom: 6px;"
         )
 
         self._cmp_tag.setStyleSheet(
@@ -605,20 +589,13 @@ class SalaryCard(QWidget):
         self._currency_label.setText(cur)
 
         active_card_w = self.width() - 2 * t.shadow_margin
-        max_text_width = active_card_w - (142 if self._is_stage_visible() else 60)
+        max_text_width = active_card_w - (136 if self._is_stage_visible() else 56)
         self._amount_widget.set_style(
             t.primary_text,
             max_width=max_text_width,
             pixel_font=False,
         )
         self._amount_widget.set_text(amount_str, animate=animate_digits)
-
-        rate_decimals = max(3, dec)
-        self._rate_label.setText(f"+{cur}{snap.per_second_salary:.{rate_decimals}f}/秒")
-        if snap.status == WorkStatus.AFTER_WORK:
-            self._target_label.setText(f"全额到账 {cur}{snap.daily_salary:,.2f}")
-        else:
-            self._target_label.setText(f"日薪 {cur}{snap.daily_salary:,.2f}")
 
         # Compact stealth strip
         self._cmp_dot.set_color(dot_color)

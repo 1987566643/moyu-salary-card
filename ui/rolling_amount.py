@@ -25,7 +25,7 @@ class RollingAmountWidget(QWidget):
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.setAttribute(Qt.WA_TransparentForMouseEvents, True)
-        self.setFixedHeight(40)
+        self.setFixedHeight(52)
 
         self._text: str = "0.00"
         self._color: QColor = QColor("#F5F6FA")
@@ -33,7 +33,7 @@ class RollingAmountWidget(QWidget):
         self._pixel_font: bool = False
         self._rolling_enabled: bool = True
         self._roll_duration: float = 0.22
-        self._font_px: int = 30
+        self._font_px: int = 36
 
         self._slots: list[_CharSlot] = []
         self._last_step_time: float = time.monotonic()
@@ -125,7 +125,7 @@ class RollingAmountWidget(QWidget):
         return font
 
     def _recompute_font_size(self) -> None:
-        px = 30
+        px = 36
         while px > 18:
             fm = QFontMetrics(self._build_font(px))
             if fm.horizontalAdvance(self._text) <= self._max_width:
