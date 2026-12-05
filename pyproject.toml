@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "moyu-salary-card"
-version = "1.0.0"
+version = "1.0.1"
 description = "轻量级 Windows 桌面悬浮实时薪资卡 — 每秒刷新进账工资，支持多套动效主题、全局老板键与开机自启"
 readme = "README.md"
 license = { text = "MIT" }

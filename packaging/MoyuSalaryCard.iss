@@ -2,7 +2,7 @@
 
 #define MyAppName "摸鱼薪资卡"
 #define MyAppExeName "MoyuSalaryCard.exe"
-#define MyAppVersion "1.0.0"
+#define MyAppVersion "1.0.1"
 #define MyAppPublisher "1987566643"
 #define MyAppURL "https://github.com/1987566643/moyu-salary-card"
 
