@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#252A38" />
+      <stop offset="100%" stop-color="#12151D" />
+    </linearGradient>
+    <linearGradient id="coin" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FDE68A" />
+      <stop offset="55%" stop-color="#F59E0B" />
+      <stop offset="100%" stop-color="#D97706" />
+    </linearGradient>
+  </defs>
+  <rect x="12" y="12" width="232" height="232" rx="58" fill="url(#bg)" stroke="#E8C067" stroke-width="9" />
+  <circle cx="128" cy="128" r="76" fill="url(#coin)" stroke="#B45309" stroke-width="9" />
+  <circle cx="128" cy="128" r="50" fill="none" stroke="#FEF3C7" stroke-width="7" />
+  <g stroke="#78350F" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M107 102 L128 125 L149 102" />
+    <path d="M128 125 L128 160" />
+    <path d="M107 134 L149 134" />
+    <path d="M110 148 L146 148" />
+  </g>
+</svg>
