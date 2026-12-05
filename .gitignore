@@ -15,7 +15,8 @@ assets/app.ico
 *.spec.bak
 
 # Runtime / test / screenshot artifacts
-screenshots/
+/screenshots/
+/promo/
 *.log
 .pytest_cache/
 .coverage

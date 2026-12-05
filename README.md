@@ -16,6 +16,10 @@
   </p>
 </div>
 
+<p align="center">
+  <img src="assets/screenshots/overview_banner.png" alt="摸鱼薪资卡 5 大模式总览" width="100%" />
+</p>
+
 ---
 
 ## 核心亮点
@@ -38,6 +42,49 @@
 | **红盘行情** | A 股行情伪装终端 | 深红终端 + 实时上升红线 K 线图 + 金库粒子流（`MKT · LIVE`） |
 | **电子木鱼** | 赛博修仙解压 | 朱红描金独奏木鱼，每秒自动敲击一次；点击敲出「功德 +1」「老板不来 +1」等祝福 |
 | **低调隐身** | 极简系统状态条 | 超窄低对比度等宽数字，无动画，适合高危办公环境常驻 |
+
+---
+
+## 效果预览
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <strong>01 · 轻松趣味</strong><br />
+      <img src="assets/screenshots/theme_playful.png" alt="轻松趣味模式效果图" width="100%" /><br />
+      <sub>暖奶油质感卡片 + 60fps 金币旋转落袋弹跳，轻点钱袋额外撒币</sub>
+    </td>
+    <td width="50%" align="center">
+      <strong>02 · 招财萌宠</strong><br />
+      <img src="assets/screenshots/theme_pet.png" alt="招财萌宠模式效果图" width="100%" /><br />
+      <sub>招财猫随工时切换表情，轻点猫猫挥爪撒币并飘出爱心</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <strong>03 · 红盘行情</strong><br />
+      <img src="assets/screenshots/theme_cyber.png" alt="红盘行情模式效果图" width="100%" /><br />
+      <sub>A 股红盘终端伪装 + 实时上升红色 K 线图与金库粒子流</sub>
+    </td>
+    <td width="50%" align="center">
+      <strong>04 · 电子木鱼</strong><br />
+      <img src="assets/screenshots/theme_muyu.png" alt="电子木鱼模式效果图" width="100%" /><br />
+      <sub>朱红描金独奏木鱼，每秒自动敲击并飘出「功德 +1」等随机祝福</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <strong>05 · 低调隐身</strong><br />
+      <img src="assets/screenshots/theme_stealth.png" alt="低调隐身模式效果图" width="100%" /><br />
+      <sub>极简窄条防偷窥，配合 Alt+Q 全局老板键瞬间隐身且绝不弹通知</sub>
+    </td>
+    <td width="50%" align="center">
+      <strong>参数与交互设置面板</strong><br />
+      <img src="assets/screenshots/settings_dialog.png" alt="设置面板效果图" width="100%" /><br />
+      <sub>支持月薪/工作日、午休扣除、跳钱间隔（0.1s–1.0s）与实时预览</sub>
+    </td>
+  </tr>
+</table>
 
 ---
 
@@ -120,7 +167,8 @@ moyu-salary-card/
 ├── pyproject.toml             # PEP 621 项目元数据
 ├── requirements.txt           # 运行依赖 (PySide6-Essentials)
 ├── assets/
-│   └── icon.svg               # 开源仓库矢量 Logo
+│   ├── icon.svg               # 开源仓库矢量 Logo
+│   └── screenshots/           # README 各模式与设置面板效果预览图
 ├── core/
 │   ├── meta.py                # 应用名称、版本号与仓库元数据
 │   ├── config.py              # JSON 配置持久化与参数校验
@@ -143,7 +191,9 @@ moyu-salary-card/
 │   ├── MoyuSalaryCard.iss     # Inno Setup 6 Windows 安装包脚本
 │   └── version_info.txt       # Windows EXE 版本属性信息
 ├── scripts/
-│   └── generate_icon.py       # 多分辨率 Windows .ico 生成器
+│   ├── generate_icon.py       # 多分辨率 Windows .ico 生成器
+│   ├── generate_showcase.py   # 高分模式效果图与总览海报生成脚本
+│   └── generate_promo_video.py # 1080p 宣传视频与同步音效生成脚本
 └── tests/                     # 单元测试套件
 ```
 
