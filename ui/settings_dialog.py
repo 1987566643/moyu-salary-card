@@ -118,7 +118,7 @@ class SettingsDialog(QDialog):
 
         self.setWindowTitle("摸鱼薪资卡 · 设置")
         self.setModal(True)
-        self.setMinimumWidth(440)
+        self.setMinimumWidth(480)
         if self._original_config.always_on_top:
             self.setWindowFlag(Qt.WindowStaysOnTopHint, True)
         self.setStyleSheet(SETTINGS_DIALOG_QSS)
@@ -282,7 +282,7 @@ class SettingsDialog(QDialog):
         self._freq_slider.setPageStep(100)
         self._freq_value_label = QLabel("1.00 秒", look_group)
         self._freq_value_label.setFixedWidth(52)
-        freq_hint = QLabel("木鱼固定1秒", look_group)
+        freq_hint = QLabel("全主题可调", look_group)
         freq_hint.setStyleSheet("color: #7D8699; font-size: 11px;")
         freq_row.addWidget(self._freq_slider, 1)
         freq_row.addWidget(self._freq_value_label)
@@ -390,7 +390,7 @@ class SettingsDialog(QDialog):
             lunch_start=self._lunch_start_edit.time().toString("HH:mm"),
             lunch_end=self._lunch_end_edit.time().toString("HH:mm"),
             currency_symbol=self._currency_combo.currentText().strip() or "¥",
-            decimals=int(self._decimals_combo.currentData() or 2),
+            decimals=int(self._decimals_combo.currentData() or 4),
             theme=str(self._theme_combo.currentData() or "playful"),
             always_on_top=self._topmost_check.isChecked(),
             opacity=round(self._opacity_slider.value() / 100.0, 2),

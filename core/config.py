@@ -74,7 +74,7 @@ class AppConfig:
     lunch_start: str = "12:00"
     lunch_end: str = "13:30"
     currency_symbol: str = "¥"
-    decimals: int = 2
+    decimals: int = 4
     theme: str = "playful"
     always_on_top: bool = True
     opacity: float = 0.94
@@ -113,7 +113,7 @@ class AppConfig:
             lunch_start=_normalize_hhmm(self.lunch_start, "12:00"),
             lunch_end=_normalize_hhmm(self.lunch_end, "13:30"),
             currency_symbol=currency,
-            decimals=_clamp_int_choice(self.decimals, 2, VALID_DECIMALS),
+            decimals=_clamp_int_choice(self.decimals, 4, VALID_DECIMALS),
             theme=self.theme if self.theme in VALID_THEMES else "playful",
             always_on_top=bool(self.always_on_top),
             opacity=round(_clamp_float(self.opacity, 0.94, 0.25, 1.0), 2),

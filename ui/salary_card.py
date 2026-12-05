@@ -346,9 +346,7 @@ class SalaryCard(QWidget):
         self.update()
 
     def effective_refresh_interval_ms(self) -> int:
-        """Return active jump interval in ms (electronic wooden fish is fixed at 1000ms)."""
-        if self._theme.key == "muyu":
-            return 1000
+        """Return active jump/knock interval in ms (configurable across all themes)."""
         return self._config.refresh_interval_ms
 
     def _sync_tick_timer(self) -> None:
@@ -506,12 +504,10 @@ class SalaryCard(QWidget):
             if trigger_anim and self._snapshot.is_ticking:
                 self._tick_counter += 1
                 jump_delta = self._snapshot.per_second_salary * (eff_ms / 1000.0)
-                if 0.0 < jump_delta < 0.001:
+                if 0.0 < jump_delta < 0.01:
                     dec = 4
-                elif 0.0 < jump_delta < 0.01:
-                    dec = 3
                 else:
-                    dec = max(2, min(3, self._config.decimals))
+                    dec = max(2, min(4, self._config.decimals))
                 toast = f"+{self._config.currency_symbol}{jump_delta:.{dec}f}"
                 count = 2 if (self._theme.key != "muyu" and self._tick_counter % 10 == 0) else 1
                 self._stage.trigger_tick(toast, count=count, milestone=False)
@@ -523,6 +519,21 @@ class SalaryCard(QWidget):
             and self._theme.stage_style != "none"
         ):
             self._sound.play_for_style(self._theme.stage_style)
+        self.update()
+
+    def refresh_amount_for_knock(self, now: datetime | None = None) -> None:
+        """Recalculate and animate digits immediately for an interactive wooden-fish knock."""
+        now_dt = now or datetime.now()
+        if self._demo_mode:
+            elapsed_float = time.monotonic() - self._demo_start_monotonic
+            self._snapshot = self._calculator.calculate_demo(elapsed_float, now_dt)
+        else:
+            self._snapshot = self._calculator.calculate(now_dt)
+
+        self._update_display(animate_digits=True)
+        if self._is_stage_visible():
+            self._stage.set_status(self._snapshot.status)
+            self._stage.set_progress(self._snapshot.progress)
         self.update()
 
     def set_refresh_interval_ms(self, interval_ms: int) -> None:
@@ -742,6 +753,8 @@ class SalaryCard(QWidget):
                 stage_pos = self._stage.mapFrom(self, event.position().toPoint())
                 if self._stage.rect().contains(stage_pos):
                     kind = self._stage.trigger_poke()
+                    if kind == "muyu":
+                        self.refresh_amount_for_knock()
                     if self._config.sound_enabled:
                         self._sound.play_muyu() if kind == "muyu" else self._sound.play_coin()
             if not was_click:

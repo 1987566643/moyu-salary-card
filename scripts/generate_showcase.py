@@ -72,7 +72,7 @@ THEME_SHOWCASE_META: dict[str, dict[str, str]] = {
     "muyu": {
         "index": "04",
         "title": "电子木鱼",
-        "subtitle": "朱红描金独奏木鱼 · 每秒自动敲击 · 功德祝福弹幕",
+        "subtitle": "敲正上方 · 敲一下跳一次钱 · 频率可调 · 功德祝福弹幕",
         "bg1": "#230B0C",
         "bg2": "#110607",
         "glow": "#F59E0B",
@@ -129,7 +129,7 @@ def build_staged_card(app: QApplication, theme_key: str) -> SalaryCard:
         coin_animation=True,
         rolling_digits=True,
         sound_enabled=False,
-        refresh_interval_ms=1000 if theme_key == "muyu" else 400,
+        refresh_interval_ms=500 if theme_key == "muyu" else 400,
     )
     card = SalaryCard(cfg)
     card._tick_timer.stop()

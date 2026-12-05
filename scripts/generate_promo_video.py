@@ -193,6 +193,8 @@ class CardSim:
     def poke(self, global_t: float, sfx_events: list[tuple[str, float]]) -> None:
         kind = self.card._stage.trigger_poke()
         if kind == "muyu":
+            self.sim_elapsed += max(0.25, self.interval_sec * 0.5)
+            self.card.refresh_amount_for_knock(BASE_WORK_TIME + timedelta(seconds=self.sim_elapsed))
             sfx_events.append(("muyu", global_t))
         else:
             sfx_events.append(("coin", global_t + 0.24))
@@ -729,7 +731,7 @@ def main() -> int:
         "playful": CardSim(app, "playful", 400),
         "pet": CardSim(app, "pet", 420),
         "cyber": CardSim(app, "cyber", 250),
-        "muyu": CardSim(app, "muyu", 1000),
+        "muyu": CardSim(app, "muyu", 500),
         "stealth": CardSim(app, "stealth", 500),
     }
 
@@ -1055,12 +1057,12 @@ def main() -> int:
                     lt,
                     3.8,
                     "04 · 电子木鱼模式",
-                    "赛博修仙 · 功德无量",
-                    "朱红描金独奏木鱼，一敲一响全是进账",
+                    "敲正上方 · 一敲跳一次钱",
+                    "朱红描金独奏木鱼，敲击与进账 1:1 实时同步",
                     (
-                        "固定每秒自动敲击一次，伴随金色声波涟漪",
-                        "轻点木鱼弹出「功德 +1」「老板不来 +1」",
-                        "支持纯内存合成空灵木鱼轻音效（耳机友好）",
+                        "木槌直敲正上方，支持 0.1s–1.0s 自由调频",
+                        "默认 4 位小数丝滑滚字，每秒都有灵动变化",
+                        "手动轻点木鱼同样立即跳钱并弹出功德祝福",
                     ),
                     QColor("#F59E0B"),
                 )
@@ -1092,7 +1094,7 @@ def main() -> int:
                     "一键隐身 · 绝不弹通知",
                     "极简窄条伪装，配合 Win32 全局热键瞬息消失",
                     (
-                        "204×42 极简低对比度状态条，无动画防偷窥",
+                        "224×42 极简低对比度状态条，无动画防偷窥",
                         "系统级全局快捷键 Alt+Q（支持自定义组合键）",
                         "支持边缘吸附、Ctrl+滚轮调透明度与开机自启",
                     ),

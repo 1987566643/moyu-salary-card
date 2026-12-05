@@ -227,8 +227,8 @@ class SalaryStageWidget(QWidget):
             speed = random.uniform(20.0, 38.0)
             self._sparkles.append(
                 _Sparkle(
-                    x=40.0 + random.uniform(-4.0, 4.0),
-                    y=38.0,
+                    x=40.0 + random.uniform(-6.0, 6.0),
+                    y=36.0,
                     vx=math.cos(angle) * speed,
                     vy=math.sin(angle) * speed,
                     size=random.uniform(3.2, 4.6),
@@ -242,7 +242,7 @@ class SalaryStageWidget(QWidget):
                 _FloatingToast(
                     text=toast_text,
                     x=40.0,
-                    y=26.0,
+                    y=20.0,
                     color="#FDE68A",
                     duration=0.76,
                     font_px=11,
@@ -331,13 +331,13 @@ class SalaryStageWidget(QWidget):
 
         elif self._style == "muyu":
             self._sparkles = [
-                _Sparkle(28.0, 36.0, -10.0, -18.0, 4.2, "#FDE047", elapsed=0.10),
-                _Sparkle(52.0, 35.0, 10.0, -18.0, 4.2, "#FDE047", elapsed=0.10),
+                _Sparkle(32.0, 32.0, -10.0, -18.0, 4.2, "#FDE047", elapsed=0.10),
+                _Sparkle(48.0, 32.0, 10.0, -18.0, 4.2, "#FDE047", elapsed=0.10),
             ]
             self._toasts = [
-                _FloatingToast(toast_text or "+¥0.03", 40.0, 24.0, "#FDE68A", elapsed=0.10)
+                _FloatingToast(toast_text or "+¥0.03", 40.0, 20.0, "#FDE68A", elapsed=0.10)
             ]
-            self._mallet_anim = 0.62
+            self._mallet_anim = 0.75
             self._ripple = 0.60
             self._glow_alpha = 0.75
             self._scale_x, self._scale_y = 1.06, 0.94
@@ -395,7 +395,7 @@ class SalaryStageWidget(QWidget):
 
         self._glow_alpha = max(0.0, self._glow_alpha - dt * 2.4)
         self._paw_wave = max(0.0, self._paw_wave - dt * 2.2)
-        self._mallet_anim = max(0.0, self._mallet_anim - dt * 3.2)
+        self._mallet_anim = max(0.0, self._mallet_anim - dt * 5.0)
         self._ripple = max(0.0, self._ripple - dt * 2.3)
 
         # Damped spring bounce
@@ -843,10 +843,10 @@ class SalaryStageWidget(QWidget):
                 painter.drawEllipse(QPointF(px, py), 3.2, 3.2)
 
     # ------------------------------------------------------------------
-    # Style 4: Solo Electronic Wooden Fish (电子木鱼，每秒一敲)
+    # Style 4: Solo Electronic Wooden Fish (电子木鱼，敲正上方，频率可调)
     # ------------------------------------------------------------------
     def _paint_muyu_stage(self, painter: QPainter) -> None:
-        fx, fy = 40.0, 74.0
+        fx, fy = 40.0, 75.0
 
         # Crimson-gold cushion shadow & pad beneath the wooden fish
         sg = QRadialGradient(QPointF(fx, fy + 1.0), 28.0)
@@ -865,7 +865,7 @@ class SalaryStageWidget(QWidget):
         painter.drawRoundedRect(cushion_rect, 4.5, 4.5)
 
         if self._glow_alpha > 0.01:
-            self._paint_glow(painter, QPointF(fx, fy - 18.0), 30.0, "#FDE047", 85)
+            self._paint_glow(painter, QPointF(fx, fy - 24.0), 30.0, "#FDE047", 85)
 
         # Golden sound ripple expanding on each knock
         if self._ripple > 0.01:
@@ -874,7 +874,7 @@ class SalaryStageWidget(QWidget):
             rc.setAlpha(int(190 * self._ripple))
             painter.setBrush(Qt.NoBrush)
             painter.setPen(QPen(rc, 1.5))
-            painter.drawEllipse(QPointF(fx, fy - 19.0), rr, rr * 0.70)
+            painter.drawEllipse(QPointF(fx, fy - 24.0), rr, rr * 0.70)
 
         # Sculpted wooden fish anchored on cushion
         painter.save()
@@ -911,16 +911,24 @@ class SalaryStageWidget(QWidget):
         painter.drawArc(QRectF(10.0, -20.0, 8.0, 10.0), -60 * 16, 150 * 16)
         painter.restore()
 
-        # Wooden mallet hovering at top-right, strikes down on the crown each knock
+        # Wooden mallet poised above and striking dead-center on the top crown (x=40.0)
         painter.save()
-        painter.translate(74.0, 35.0)
-        swing = -28.0 + 40.0 * math.sin(self._mallet_anim * math.pi)
+        painter.translate(76.0, 36.0)
+        if self._mallet_anim <= 0.0:
+            swing = 28.0
+        else:
+            u = 1.0 - self._mallet_anim
+            if u < 0.25:
+                swing = 28.0 * (1.0 - (u / 0.25) ** 2)
+            else:
+                r = (u - 0.25) / 0.75
+                swing = 28.0 * (1.0 - (1.0 - r) ** 2)
         painter.rotate(swing)
         painter.setPen(QPen(QColor("#FDE68A"), 2.6, Qt.SolidLine, Qt.RoundCap))
-        painter.drawLine(QPointF(0.0, 0.0), QPointF(-24.0, 2.0))
+        painter.drawLine(QPointF(0.0, 0.0), QPointF(-33.5, 0.0))
         painter.setBrush(QColor("#F59E0B"))
         painter.setPen(QPen(QColor("#78350F"), 1.0))
-        painter.drawEllipse(QPointF(-25.5, 2.0), 5.0, 5.0)
+        painter.drawEllipse(QPointF(-36.0, 0.0), 4.8, 4.8)
         painter.restore()
 
     # ------------------------------------------------------------------

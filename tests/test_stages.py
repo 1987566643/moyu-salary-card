@@ -66,17 +66,33 @@ class StageWidgetTests(unittest.TestCase):
 
 
 class CardRefreshIntervalTests(unittest.TestCase):
-    def test_muyu_locked_to_one_second_others_configurable(self) -> None:
+    def test_all_themes_including_muyu_respect_configurable_interval(self) -> None:
         cfg = AppConfig(theme="playful", refresh_interval_ms=200)
         card = SalaryCard(cfg)
         self.assertEqual(card.effective_refresh_interval_ms(), 200)
 
-        for key in ("playful", "pet", "cyber", "stealth"):
+        for key in ("playful", "pet", "cyber", "muyu", "stealth"):
             card.apply_theme(key)
             self.assertEqual(card.effective_refresh_interval_ms(), 200)
 
         card.apply_theme("muyu")
-        self.assertEqual(card.effective_refresh_interval_ms(), 1000)
+        card.set_refresh_interval_ms(500)
+        self.assertEqual(card.effective_refresh_interval_ms(), 500)
+        card.close()
+
+    def test_muyu_knock_updates_amount_and_paints_cleanly(self) -> None:
+        cfg = AppConfig(theme="muyu", monthly_salary=18000.0)
+        card = SalaryCard(cfg)
+        self.assertEqual(cfg.decimals, 4)
+        self.assertEqual(len(card._amount_widget.text.split(".")[1]), 4)
+
+        self.assertEqual(card._stage.trigger_poke(), "muyu")
+        card.refresh_amount_for_knock()
+        self.assertEqual(len(card._amount_widget.text.split(".")[1]), 4)
+
+        for mallet_pos in (0.75, 0.0):
+            card._stage._mallet_anim = mallet_pos
+            card._stage.repaint()
         card.close()
 
 

@@ -219,7 +219,7 @@ THEMES: dict[str, ThemeSpec] = {
     "stealth": ThemeSpec(
         key="stealth",
         display_name="低调隐身",
-        card_width=204,
+        card_width=224,
         card_height=42,
         shadow_margin=8,
         border_radius=9,
